@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>媒婆說話的藝術｜相親抽牌大會</title>
+<style>
+:root{--pink:#a80f52;--hot:#c51d68;--pale:#fff0f6;--ink:#38232d;--muted:#806d76;--line:#f0c8d9}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff7fa,#fce6ef);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
+main{max-width:760px;margin:0 auto;padding:22px 16px 48px}
+header{background:linear-gradient(135deg,#8e0b45,#cf3479);color:white;border-radius:24px;padding:28px 20px;text-align:center;box-shadow:0 12px 30px #9c225222}
+h1{margin:0;font-size:clamp(25px,6vw,38px);letter-spacing:2px}header p{margin:9px 0 0;color:#ffe0ed}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:18px;box-shadow:0 8px 24px #8f214010}
+h2{margin:0 0 14px;color:var(--pink);font-size:21px}
+label{display:block;font-weight:700;margin:12px 0 7px}
+input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;font:inherit;background:white;color:var(--ink)}
+button{border:0;border-radius:13px;padding:13px 18px;font:inherit;font-weight:750;cursor:pointer}
+.primary{background:var(--pink);color:white;width:100%;margin-top:16px}
+.secondary{background:var(--pale);color:var(--pink);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.hint{color:var(--muted);font-size:13px;line-height:1.6}
+.hidden{display:none!important}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.role{background:white;border:2px solid var(--line);border-radius:16px;padding:20px 10px;text-align:center;color:var(--pink)}
+.role.active{background:var(--pale);border-color:var(--hot)}
+.role b{display:block;font-size:19px;margin:5px}
+.cards{display:grid;grid-template-columns:1fr;gap:13px;margin-top:16px}
+.card{border-radius:18px;padding:18px;background:linear-gradient(145deg,#a80f52,#d13c7c);color:white;box-shadow:0 9px 18px #a80f5222}
+.card-top{display:flex;justify-content:space-between;align-items:center;color:#ffe0ed;font-size:12px}
+.card h3{font-size:27px;text-align:center;margin:17px 0 18px}
+.phrase{background:white;color:var(--pink);border-radius:12px;padding:12px;text-align:center;font-weight:750}
+.phrase small{display:block;font-weight:600;font-size:12px;margin-bottom:4px;opacity:.8}
+.timer{font-size:42px;font-weight:850;text-align:center;color:var(--pink);font-variant-numeric:tabular-nums;margin:8px}
+.status{padding:11px 13px;border-radius:12px;background:var(--pale);color:var(--pink);font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
+</style>
+</head>
+<body>
+<main>
+<header><h1>💕 媒婆說話的藝術</h1><p>把條件說得動人，讓相親人願意赴約！</p></header>
+
+<section class="panel" id="setup">
+<h2>相親大會設定</h2>
+<label for="people">今天有幾位參加者？</label>
+<input id="people" type="number" min="2" max="30" value="6">
+<p class="hint">先填寫人數，再由大家輪流選擇身分。這是單機版工具，不需要登入或連線。</p>
+<button class="primary" id="start">開始遊戲</button>
+</section>
+
+<section class="panel hidden" id="identity">
+<h2>選擇你的身分</h2>
+<div class="status" id="roundInfo"></div>
+<div class="role-grid" style="margin-top:13px">
+<button class="role" data-role="match"><span style="font-size:30px">💗</span><b>相親人</b><span class="hint">聽完介紹，決定要不要約會</span></button>
+<button class="role" data-role="matchmaker"><span style="font-size:30px">📣</span><b>媒婆</b><span class="hint">抽三張牌，限時介紹對象</span></button>
+</div>
+<div id="roleAction"></div>
+</section>
+
+<section class="panel hidden" id="drawPanel">
+<div class="row" style="align-items:center"><h2 style="margin:0">本次相親對象</h2><span class="hint" id="drawNumber" style="text-align:right"></span></div>
+<p class="hint">三張牌完全隨機抽取，好牌、爛牌數量都不設限。</p>
+<div class="cards" id="cards"></div>
+<div class="panel" style="background:#fff8fb;margin-top:15px">
+<h2 style="text-align:center;margin-bottom:2px">媒婆介紹時間</h2>
+<div class="timer" id="timer">02:00</div>
+<div class="row"><button class="secondary" id="timerStart">開始計時</button><button class="secondary" id="timerPause">暫停</button><button class="secondary" id="timerReset">重設兩分鐘</button></div>
+<p class="hint">時間到就請相親人決定：願意約會，或婉拒這位對象。</p>
+</div>
+<div class="row" style="margin-top:15px"><button class="secondary" id="redraw">重新抽三張</button><button class="primary" id="next">下一位媒婆</button></div>
+</section>
+
+<section class="panel hidden" id="matchPanel">
+<h2>相親人的決定</h2>
+<p>請聽完媒婆介紹，再決定是否願意和這位對象出去約會。</p>
+<div class="row"><button class="primary" id="yes">💗 願意約會</button><button class="secondary" id="no">🙅 暫時不約</button></div>
+<div id="decision" class="status hidden" style="margin-top:14px"></div>
+<button class="primary" id="backToRoles">回到身分選擇</button>
+</section>
+
+<section class="panel hidden" id="done">
+<h2>本輪完成！</h2>
+<p>大家可以輪流換身分、繼續抽牌。這個版本不計分，重點是媒婆的口才和大家的笑聲！</p>
+<button class="primary" id="restart">重新開始</button>
+</section>
+<footer>派對遊戲小工具｜不計分・不需連線・抽牌全隨機</footer>
+</main>
+<script>
+const deck=[
+["收入穩定","經濟基礎良好","good"],["很會做菜","居家生活達人","good"],["身高190公分","高人一等","good"],
+["家財萬貫","經濟實力雄厚","good"],["情緒穩定","相處起來安心","good"],["孝順父母","重視家人","good"],
+["幽默風趣","生活充滿歡笑","good"],["有責任感","值得信賴","good"],["很會整理家裡","生活井然有序","good"],
+["控制慾很強","非常有主見","bad"],["媽寶男","非常重視家庭","bad"],["每天喝酒","懂得享受生活","bad"],
+["欠債800萬","財務規劃空間大","bad"],["很愛吃醋","感情專一","bad"],["很愛遲到","不受時間拘束","bad"],
+["沒有工作","時間自由","bad"],["很愛打牌","熱愛數學與策略","bad"],["懶惰","懂得保存體力","bad"],
+["脾氣很差","情緒表達直接","bad"],["購物成癮","懂得投資生活品質","bad"],["超級宅","居家生活專家","bad"],
+["方向感很差","總能探索新路線","bad"],["很愛睡覺","重視睡眠品質","bad"],["不會煮飯","懂得欣賞別人的廚藝","bad"],
+["房間很亂","收藏豐富","bad"],["愛碎碎念","關心無微不至","bad"],["沒有存款","人生還有很大的規劃空間","bad"],
+["每天打電動","具備高度專注力","bad"],["很小氣","勤儉持家","bad"],["有三個前任","感情經驗豐富","bad"]
+];
+let people=6,round=1,selectedRole="",timerSeconds=120,timerId=null;
+const $=id=>document.getElementById(id);
+function show(id){["setup","identity","drawPanel","matchPanel","done"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
+function renderTimer(){ $("timer").textContent=`${String(Math.floor(timerSeconds/60)).padStart(2,"0")}:${String(timerSeconds%60).padStart(2,"0")}` }
+function startTimer(){if(timerId||timerSeconds<=0)return;timerId=setInterval(()=>{timerSeconds--;renderTimer();if(timerSeconds<=0){stopTimer();$("timer").textContent="時間到！"}},1000)}
+function resetTimer(){stopTimer();timerSeconds=120;renderTimer()}
+function draw(){
+ const pool=[...deck]; const chosen=[];
+ while(chosen.length<3){const i=Math.floor(Math.random()*pool.length);chosen.push(pool.splice(i,1)[0])}
+ $("cards").innerHTML=chosen.map((c,i)=>`<article class="card"><div class="card-top"><span>第 ${i+1} 張</span><span>${c[2]==="good"?"好牌":"爛牌"}</span></div><h3>${c[0]}</h3><div class="phrase"><small>換句話說：</small>${c[1]}</div></article>`).join("");
+ $("drawNumber").textContent=`第 ${round} 位媒婆`;resetTimer();show("drawPanel");
+}
+$("start").onclick=()=>{const n=Number($("people").value);if(!Number.isInteger(n)||n<2||n>30){alert("請輸入 2 到 30 人。");return}people=n;round=1;$("roundInfo").textContent=`參加人數：${people} 人｜目前第 ${round} 輪`;show("identity")};
+document.querySelectorAll("[data-role]").forEach(b=>b.onclick=()=>{selectedRole=b.dataset.role;if(selectedRole==="match"){show("matchPanel");$("decision").classList.add("hidden")}else draw()});
+$("timerStart").onclick=startTimer;$("timerPause").onclick=stopTimer;$("timerReset").onclick=resetTimer;
+$("redraw").onclick=draw;
+$("next").onclick=()=>{stopTimer();round++;if(round>people){show("done")}else{$("roundInfo").textContent=`參加人數：${people} 人｜目前第 ${round} 輪`;show("identity")}};
+$("yes").onclick=()=>{ $("decision").textContent="💗 相親人願意赴約！";$("decision").classList.remove("hidden")};
+$("no").onclick=()=>{ $("decision").textContent="🙅 這次先婉拒，媒婆再接再厲！";$("decision").classList.remove("hidden")};
+$("backToRoles").onclick=()=>{round++;if(round>people)show("done");else{$("roundInfo").textContent=`參加人數：${people} 人｜目前第 ${round} 輪`;show("identity")}};
+$("restart").onclick=()=>{stopTimer();round=1;show("setup")};
+</script>
+</body>
+</html>
